@@ -1,9 +1,42 @@
-# 🛡️ LeakShield — AI System to Detect Data Leakage using ML Pipelines
+# LeakShield — ML data-leakage screening and pipeline audit prototype
 
-> 6 statistical detectors + ML Pipeline Auditor + 8 Framework Knowledge Bases + animated React dashboard
+LeakShield is a local-development portfolio application for identifying potential data leakage and suspicious preprocessing patterns before trusting a machine-learning model's evaluation. It is designed to help an analyst investigate risks, not to certify that data or a pipeline is leakage-free.
 
----
+## Business use case
 
+A classifier can look accurate when features contain information only available after the prediction event or when preprocessing inadvertently uses evaluation data. This project combines statistical warning signals, pipeline-configuration checks and an interactive dashboard to help prioritize investigation.
+
+| Input | Investigation | Output |
+| --- | --- | --- |
+| CSV, XLSX, JSON or Parquet dataset | Target proxies, potential contamination, temporal and correlation signals | Risk flags, feature information and suggested remediation |
+| JSON pipeline configuration | Known ordering and preprocessing anti-patterns | Structured warnings and suggested next steps |
+
+## How to explore the code
+
+- [Detection orchestration](backend/app/api/routes/detect.py) calls the detector modules and aggregates a report.
+- [Target leakage detector](backend/app/detectors/target_leakage.py) combines statistical and Random Forest signals.
+- [Pipeline auditor](backend/app/detectors/ml_pipeline_auditor.py) inspects declared step names and configuration.
+- [Dataset loader](backend/app/utils/data_loader.py) parses files into pandas DataFrames.
+- [Frontend API client](frontend/src/services/api.js) connects the dashboard to the FastAPI routes.
+
+## Local demo checklist
+
+1. Install Docker with Compose and follow the quick start below.
+2. Open the dashboard and upload a small synthetic table containing a target, a legitimate feature and a deliberately target-derived feature.
+3. Choose the explicit target column, run detection and review the flagged feature and remediation.
+4. Try auditing a JSON configuration with preprocessing and an estimator; compare the suggested findings with the actual code and data lineage.
+5. Capture screenshots only after the run succeeds. Do not use real customer data for a public demonstration.
+
+## Status and limitations
+
+- Prototype; no independent benchmark, production deployment or automated test suite was established during the documentation review.
+- Statistical associations and high importance scores are **indicators**, not proof of leakage. Confirm feature availability, split boundaries and preprocessing fit scope with domain knowledge.
+- The pipeline auditor examines supplied configuration; it does not execute or verify arbitrary training code.
+- Uploaded datasets and reports are held in process memory; the development API has no authentication layer visible in the inspected routes. Use synthetic/non-sensitive data locally only until authentication, isolation, retention and deployment controls are implemented.
+- Docker and pinned dependencies require an actual smoke test; the Compose CORS environment setting should be checked against the list-valued settings field. Legacy XLS parsing may need an additional Excel engine.
+- No repository license was visible in the inspected tree. Confirm ownership and permissions before redistributing code or using it in client work.
+
+## Technical reference
 ## ✨ What's In v2.1
 
 ### Dataset-Level Detection (6 Modules)
@@ -41,9 +74,9 @@ Each framework includes:
 ## 🚀 Quick Start
 
 ```bash
-git clone https://github.com/yourusername/leakshield.git
-cd leakshield
-docker-compose up --build
+git clone https://github.com/Sukumar-Elley/Data-Leakage-Detection-System.git
+cd Data-Leakage-Detection-System
+docker compose up --build
 
 # Frontend:  http://localhost:5173
 # API:       http://localhost:8000
@@ -52,7 +85,7 @@ docker-compose up --build
 
 ---
 
-## 📡 REST API — 20 Endpoints
+## 📡 REST API overview
 
 ### Dataset Detection
 | Method | Endpoint |
